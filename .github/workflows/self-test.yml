@@ -1,0 +1,27 @@
+name: self-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: facts
+        uses: ./
+        with:
+          output-dir: brand-facts
+
+      - name: Show outputs
+        run: |
+          echo "files=${{ steps.facts.outputs.files }}"
+          echo "facts=${{ steps.facts.outputs.facts }}"
+          head -n 1 brand-facts/brand_facts.jsonl
