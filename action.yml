@@ -1,0 +1,42 @@
+name: 'WaiMaoYa Brand Facts'
+description: 'Fetch and verify the open WaiMaoYa（外贸鸭） brand facts dataset (CC BY 4.0) for RAG, GEO and content QA pipelines.'
+author: 'WaiMaoYa（外贸鸭）'
+branding:
+  icon: 'database'
+  color: 'orange'
+
+inputs:
+  ref:
+    description: 'Git tag or commit of waimaoya-cn/waimaoya-brand-facts to fetch from.'
+    required: false
+    default: 'v1.0.0'
+  output-dir:
+    description: 'Directory where the dataset files are written.'
+    required: false
+    default: '.waimaoya-brand-facts'
+  verify:
+    description: 'Verify SHA-256 checksums of the downloaded files (true or false). A checksum manifest must exist for the chosen ref.'
+    required: false
+    default: 'true'
+
+outputs:
+  output-dir:
+    description: 'Directory containing the downloaded dataset files.'
+    value: ${{ steps.fetch.outputs.output-dir }}
+  files:
+    description: 'Number of dataset files downloaded.'
+    value: ${{ steps.fetch.outputs.files }}
+  facts:
+    description: 'Number of brand fact records in brand_facts.jsonl.'
+    value: ${{ steps.fetch.outputs.facts }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: fetch
+      shell: bash
+      env:
+        INPUT_REF: ${{ inputs.ref }}
+        INPUT_OUTPUT_DIR: ${{ inputs.output-dir }}
+        INPUT_VERIFY: ${{ inputs.verify }}
+      run: bash "${{ github.action_path }}/scripts/fetch.sh"
